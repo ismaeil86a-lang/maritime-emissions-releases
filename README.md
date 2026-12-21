@@ -1,5 +1,12 @@
 # Maritime Emissions — downloads
 
+> [!WARNING]
+> **Not an official tool.** Maritime Emissions is an independent calculation aid. It is not made, approved or
+> endorsed by the European Union, the European Commission, EMSA or any national authority, and it is not connected
+> to THETIS-MRV or the Union Registry. Results can contain mistakes: official MRV, EU ETS and FuelEU Maritime
+> reports go through your accredited verifier and the official EU systems. The app is provided as it is, without
+> any guarantee; you use its results at your own risk. The app asks you to confirm this the first time it opens.
+
 A Windows desktop app that calculates **EU MRV**, **EU ETS** and **FuelEU Maritime** figures for a fleet: CO₂ per
 voyage, ETS allowances and cost, FuelEU GHG intensity, compliance balance and penalty. Every figure shows how it was
 worked out and which official value it used.
@@ -21,14 +28,10 @@ Get the newest **`MaritimeEmissions-Setup-X.Y.Z.exe`** from
 ## Updates
 
 The app looks here a few seconds after it starts (it sends nothing about you or your data). When a new version is
-out it shows what is new, with **Update now**, **Later** or **Skip this version**. Updating keeps your ships, data
-and check marks, and backs up the database first. You can turn the check off in **Settings → Updates**.
+out, it downloads it in the background and then shows what is new with **Restart and update**: one click, and the
+app closes, updates and opens again by itself. **Later** and **Skip this version** are there too. Updating keeps
+your ships, data, check marks and installer choices, and backs up the database first. You can turn the check off in
+**Settings → Updates**.
 
 Each release has the installer's **SHA-256** checksum, in the notes and in a `.sha256` file. The app checks the
 download against it before running it.
-
-## Please note
-
-The app is a calculation aid, not an official tool of the European Union or any authority. Regulatory values come
-with their official source and stay marked **not verified** until you tick them as checked in Settings. Check
-results with your verifier before you rely on them.
