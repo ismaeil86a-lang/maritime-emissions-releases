@@ -1,0 +1,53 @@
+# Publishes a release when an installer is pushed to incoming/.
+# incoming/ must hold MaritimeEmissions-Setup-X.Y.Z.exe, its .sha256 file and notes.md.
+# The release gets tag vX.Y.Z, the notes (with the SHA-256 line the app checks), the installer and the .sha256
+# file. Afterwards incoming/ is emptied again.
+name: Publish release
+
+on:
+  push:
+    branches: [main]
+    paths: ["incoming/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the files
+        id: files
+        run: |
+          set -euo pipefail
+          exe=$(ls incoming/MaritimeEmissions-Setup-*.exe 2>/dev/null | head -1 || true)
+          [ -n "$exe" ] || { echo "No installer in incoming/ - nothing to publish."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; }
+          version=$(basename "$exe" .exe); version=${version#MaritimeEmissions-Setup-}
+          [ -f "$exe.sha256" ] || { echo "Missing $exe.sha256"; exit 1; }
+          [ -f incoming/notes.md ] || { echo "Missing incoming/notes.md"; exit 1; }
+          want=$(cut -d' ' -f1 "$exe.sha256"); have=$(sha256sum "$exe" | cut -d' ' -f1)
+          [ "$want" = "$have" ] || { echo "Checksum does not match the installer"; exit 1; }
+          grep -q "SHA256: $have" incoming/notes.md || printf '\nSHA256: %s\n' "$have" >> incoming/notes.md
+          echo "exe=$exe" >> "$GITHUB_OUTPUT"; echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release
+        if: steps.files.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v="${{ steps.files.outputs.version }}"; exe="${{ steps.files.outputs.exe }}"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v already exists"; exit 1; fi
+          gh release create "v$v" "$exe" "$exe.sha256" --title "Maritime Emissions $v" \
+             --notes-file incoming/notes.md --latest --target "${{ github.sha }}"
+
+      - name: Empty incoming/
+        if: steps.files.outputs.skip != '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q -r incoming
+          git commit -q -m "Published v${{ steps.files.outputs.version }}; incoming/ emptied [skip ci]"
+          git push
